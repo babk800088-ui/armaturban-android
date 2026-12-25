@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
     boolean positive(double... a){for(double x:a)if(x<=0||Double.isNaN(x)||Double.isInfinite(x))return false;return true;}
     TextView txt(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.RIGHT);t.setTypeface(null,bold?Typeface.BOLD:Typeface.NORMAL);t.setPadding(4,7,4,7);return t;}
     void base(String title){root=new LinearLayout(this);root.setOrientation(1);root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);root.setBackgroundColor(bg);setContentView(root);
-        TextView head=txt("آرماتوربان  /  "+title,19,Color.WHITE,true);head.setPadding(18,18,18,18);head.setBackgroundColor(navy);root.addView(head);
+        TextView head=txt("آرماتِک  /  "+title,19,Color.WHITE,true);head.setPadding(18,18,18,18);head.setBackgroundColor(navy);root.addView(head);
         HorizontalScrollView nav=new HorizontalScrollView(this);LinearLayout row=new LinearLayout(this);row.setPadding(5,4,5,4);row.setBackgroundColor(Color.WHITE);
         String[] tabs={"خانه","ابزارها","چک‌لیست","آموزش"};for(String x:tabs){Button b=new Button(this);b.setText(x);b.setTextSize(12);b.setOnClickListener(v->{if(x.equals("خانه"))showHome();else if(x.equals("ابزارها"))calcMenu();else if(x.equals("چک‌لیست"))showChecklist();else showTopics();});row.addView(b);}nav.addView(row);root.addView(nav);
         ScrollView sc=new ScrollView(this);body=new LinearLayout(this);body.setOrientation(1);body.setPadding(14,12,14,24);sc.addView(body);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
