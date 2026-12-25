@@ -15,11 +15,29 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Install Android SDK packages
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses && "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK
+      - name: Restore release signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ARMATURBAN_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ARMATURBAN_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ARMATURBAN_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ARMATURBAN_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "Missing release-signing GitHub Actions secrets."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/armaturban-release.jks"
+          echo "ARMATURBAN_KEYSTORE_FILE=$RUNNER_TEMP/armaturban-release.jks" >> "$GITHUB_ENV"
+          echo "ARMATURBAN_STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ARMATURBAN_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+          echo "ARMATURBAN_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+      - name: Build signed release APK and AAB
+        run: gradle --no-daemon assembleRelease bundleRelease
+      - name: Upload signed release files
         uses: actions/upload-artifact@v4
         with:
-          name: armaturban-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: armaturban-market-release
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
