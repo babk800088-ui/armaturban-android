@@ -10,4 +10,23 @@ android {
         versionCode 1
         versionName '1.0.0'
     }
+
+    signingConfigs {
+        release {
+            def storeFilePath = System.getenv('ARMATURBAN_KEYSTORE_FILE')
+            if (storeFilePath) {
+                storeFile file(storeFilePath)
+                storePassword System.getenv('ARMATURBAN_STORE_PASSWORD')
+                keyAlias System.getenv('ARMATURBAN_KEY_ALIAS')
+                keyPassword System.getenv('ARMATURBAN_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
 }
