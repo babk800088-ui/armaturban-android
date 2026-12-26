@@ -1,1 +1,1 @@
-Cafe Bazaar app_name manifest fix build trigger
+Bazaar app_name metadata fix - rebuild
